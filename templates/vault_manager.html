@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master College &amp; Fee Vault — Vasista Career Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/vault.css">
+</head>
+<body>
+
+  <div class="lock-screen" id="vaultLockScreen">
+    <div class="lock-card">
+      <h2>Vasista Master Vault</h2>
+      <p>Sign in with your Master Vault credentials to manage colleges, courses, and fee packages.</p>
+      <div class="lock-msg" id="vaultLoginMsg"></div>
+      <div style="margin-bottom:12px;">
+        <label for="vLoginUser">Username</label>
+        <input id="vLoginUser" type="text" autocomplete="off" spellcheck="false" placeholder="Username">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label for="vLoginPass">Vault Passcode</label>
+        <input id="vLoginPass" type="password" autocomplete="new-password" placeholder="Passcode">
+      </div>
+      <button type="button" class="btn btn-primary" id="vLoginBtn" style="width:100%;padding:10px;">Unlock Vault</button>
+      <div style="margin-top:14px;text-align:center;">
+        <a href="/" style="color:var(--ink-muted);font-size:0.82rem;">Back to Public Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="vaultAppShell" style="display:none;">
+    <header class="topbar">
+      <div>
+        <h1>Vasista Master Vault</h1>
+        <div class="topbar-sub" id="vaultPathHint">Signed in</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pushSiteBtn">Sync Visible to Public Site</button>
+        <a class="btn btn-secondary" href="/" target="_blank">Open Public Portal</a>
+        <button type="button" class="btn btn-danger" id="lockVaultBtn">Lock Vault</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="panel">
+          <div class="panel-head">
+            <h3 id="vaultCountLabel">Colleges</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="newCollegeBtn">+ New College</button>
+          </div>
+          <div id="collegeList" style="max-height:420px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Excel Bulk Upload &amp; Export</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="sampleExcelBtn" style="width:100%;">Download Sample Excel (.xlsx)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn" style="flex:1;">Export JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn" style="flex:1;">Export CSV</button>
+          </div>
+          <label for="importFile">Upload Excel (.xlsx), CSV, or JSON</label>
+          <input type="file" id="importFile" accept=".xlsx,.xls,.csv,.json" style="margin-bottom:8px;">
+          <select id="importMode" style="margin-bottom:8px;">
+            <option value="merge">Merge / Update Matching Colleges</option>
+            <option value="replace">Replace All Colleges</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" id="importBtn" style="width:100%;">Upload &amp; Auto-Fill Fields</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Snapshots</h3>
+          </div>
+          <div id="snapshotList" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="panel-head">
+          <h2>Edit College, Visibility &amp; Courses</h2>
+          <div class="actions">
+            <button type="button" class="btn btn-danger btn-sm" id="deleteCollegeBtn">Delete College</button>
+            <button type="button" class="btn btn-primary" id="saveCollegeBtn">Save &amp; Sync</button>
+          </div>
+        </div>
+
+        <div id="globalStatus" class="status-bar">Loading vault...</div>
+
+        <div id="collegeVisibilityBanner" class="vis-banner visible">
+          <div>
+            <strong id="visBannerTitle">Visible on Public Site</strong>
+            <div id="visBannerSub" style="font-size:0.8rem;color:var(--ink-muted);">Students can view this college and its visible courses.</div>
+          </div>
+          <button type="button" id="toggleCollegeHideBtn" class="btn btn-amber btn-sm">Hide College</button>
+        </div>
+
+        <div class="grid">
+          <div style="grid-column:span 2;">
+            <label for="fName">College Name</label>
+            <input id="fName">
+          </div>
+          <div>
+            <label for="fShort">Short Name</label>
+            <input id="fShort">
+          </div>
+          <div>
+            <label for="fStream">Stream</label>
+            <input id="fStream">
+          </div>
+          <div style="grid-column:span 2;">
+            <label for="fLoc">Location</label>
+            <input id="fLoc">
+          </div>
+          <div>
+            <label for="fRating">Rating</label>
+            <input id="fRating" type="number" step="0.1" min="1" max="5">
+          </div>
+          <div>
+            <label for="fPhoto">Campus Photo Path / URL</label>
+            <input id="fPhoto" placeholder="/static/images/colleges/bmsit.jpg">
+          </div>
+          <div style="grid-column:span 2;">
+            <label for="fDesc">Description</label>
+            <input id="fDesc">
+          </div>
+        </div>
+
+        <div class="panel-head" style="margin-top:16px;">
+          <h3>Courses &amp; Fee Packages</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="addCourseBtn">+ Add Course</button>
+        </div>
+        <div id="courseCards"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/vault.js"></script>
+</body>
+</html>

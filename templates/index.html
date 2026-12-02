@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" data-type="service">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-type" content="service">
+  <meta name="site-kind" content="other">
+  <title>{{ settings.consultancy_name | default("Vasista Career Solutions") }} — Bengaluru Admissions &amp; Fee Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/portal.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-name">{{ settings.consultancy_name | default("Vasista Career Solutions") }}</span>
+        <span class="brand-sub">Bengaluru Admissions &amp; Fee Directory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#colleges">Colleges &amp; Fees</a>
+        <a href="#visit">Book Office Visit</a>
+        <a href="#offices">Bengaluru Offices</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="#visit">Book Counseling</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="section pattern-grid" id="colleges" style="padding-top:36px;">
+      <div class="directory-container">
+        <div class="section-header enter-head" style="margin-bottom:20px;">
+          <div>
+            <h1 style="font-family:var(--font-serif);font-size:clamp(2rem,3.4vw,2.8rem);line-height:1.08;letter-spacing:-0.025em;margin:0 0 6px;">Partner <span class="accent-word accent-underline">Colleges</span> &amp; Fee Directory</h1>
+            <p>Search by college or branch, then click any college tile to view its complete branch-wise fee comparison.</p>
+          </div>
+        </div>
+
+        <div class="directory-layout">
+          <aside class="side-modules" aria-label="Directory filters and quick links">
+            <div class="side-card">
+              <h3>Streams</h3>
+              <div class="side-list">
+                <button type="button" class="side-btn active" data-side-stream="All">
+                  <span>All</span>
+                  <span class="side-count">{{ colleges | length }}</span>
+                </button>
+                <button type="button" class="side-btn" data-side-stream="Engineering">
+                  <span>Engineering</span>
+                  <span class="side-count">{{ colleges | selectattr("stream", "equalto", "Engineering") | list | length }}</span>
+                </button>
+                <button type="button" class="side-btn" data-side-stream="Medical">
+                  <span>Medical</span>
+                  <span class="side-count">{{ colleges | selectattr("stream", "equalto", "Medical") | list | length }}</span>
+                </button>
+                <button type="button" class="side-btn" data-side-stream="Management">
+                  <span>Management</span>
+                  <span class="side-count">{{ colleges | selectattr("stream", "equalto", "Management") | list | length }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3>Budget</h3>
+              <div class="side-list">
+                <button type="button" class="side-btn active" data-budget="0"><span>Any Budget</span></button>
+                <button type="button" class="side-btn" data-budget="1000000"><span>Under ₹10L</span></button>
+                <button type="button" class="side-btn" data-budget="2000000"><span>Under ₹20L</span></button>
+                <button type="button" class="side-btn" data-budget="3000000"><span>Under ₹30L</span></button>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3>Colleges</h3>
+              <div class="side-list">
+                {% for col in colleges %}
+                  <button type="button" class="side-btn" data-jump-college="{{ col.id }}">
+                    <span>{{ col.short_name or col.name }}</span>
+                    <span class="side-count">&rarr;</span>
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          </aside>
+
+          <div>
+            <div class="filter-bar enter-bar">
+              <input id="collegeSearch" class="search-input" type="search" placeholder="Search by college or branch (e.g., BMSIT, Computer Science, Civil)...">
+              <div class="filter-pills" role="group" aria-label="Filter by stream">
+                <button type="button" class="pill-btn active" data-stream="All">All</button>
+                <button type="button" class="pill-btn" data-stream="Engineering">Engineering</button>
+                <button type="button" class="pill-btn" data-stream="Medical">Medical</button>
+                <button type="button" class="pill-btn" data-stream="Management">Management</button>
+              </div>
+            </div>
+
+            <div class="mobile-budget-bar" role="group" aria-label="Filter by budget">
+              <button type="button" class="pill-btn active" data-budget="0">Any Budget</button>
+              <button type="button" class="pill-btn" data-budget="1000000">Under ₹10L</button>
+              <button type="button" class="pill-btn" data-budget="2000000">Under ₹20L</button>
+              <button type="button" class="pill-btn" data-budget="3000000">Under ₹30L</button>
+            </div>
+
+            <div class="filter-status" id="filterStatus"></div>
+
+            <div class="college-tiles" id="collegeTiles">
+              {% if colleges %}
+                {% for col in colleges %}
+                  {% set fallback_photos = ['/static/images/campus/campus-1.jpg', '/static/images/campus/campus-2.jpg', '/static/images/campus/campus-3.jpg'] %}
+                  {% set raw_img = col.image_url or col.photo %}
+                  {% set col_img = raw_img if (raw_img and not raw_img.endswith('.svg')) else fallback_photos[loop.index0 % 3] %}
+                  {% set visible_courses = col.courses | selectattr("hidden", "ne", true) | list %}
+                  {% set min_pkg = (visible_courses | map(attribute='our_total_package') | select('gt', 0) | min) if visible_courses else 0 %}
+                  <button type="button"
+                          class="college-tile enter-tile"
+                          style="--enter-delay: {{ (0.14 + (loop.index0 * 0.08)) | round(2) }}s;"
+                          data-college-id="{{ col.id }}"
+                          data-college-img="{{ col_img }}"
+                          data-min-pkg="{{ min_pkg | int }}"
+                          data-stream="{{ col.stream | default('Engineering') }}"
+                          data-search="{{ col.name }} {{ col.short_name }} {{ col.location }} {{ visible_courses | map(attribute='name') | join(' ') }}">
+                    <div class="tile-media">
+                      <img src="{{ col_img }}" alt="{{ col.name }} campus" loading="lazy">
+                    </div>
+                    <div class="tile-body">
+                      <div>
+                        <div class="tile-meta">
+                          <span class="tag">{{ col.stream | default("Engineering") }}</span>
+                          <span>{{ visible_courses | length }} branches</span>
+                        </div>
+                        <h3 class="tile-title">{{ col.name }}</h3>
+                        <p class="tile-loc">{{ col.location | default("Bengaluru") }}</p>
+                      </div>
+                      <div class="tile-footer">
+                        <span>
+                          {% if min_pkg %}
+                            From ₹{{ "{:,}".format(min_pkg | int) }} pkg
+                          {% else %}
+                            Fee schedule available
+                          {% endif %}
+                        </span>
+                        <span class="tile-cta">View Fee Structure &rarr;</span>
+                      </div>
+                    </div>
+                  </button>
+                {% endfor %}
+              {% else %}
+                <div class="panel">No partner colleges are currently published. Check back soon or contact our Bengaluru offices.</div>
+              {% endif %}
+            </div>
+
+            <div id="emptySearch" class="empty-search">
+              No colleges or branches matched your filter. Try clearing the search box or setting Budget to <strong>Any Budget</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pattern-hatch" id="visit" style="border-top:1px solid var(--border);">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Book an <span class="accent-word">Office</span> Visit &amp; Track Your Ticket</h2>
+            <p>Receive an instant Ticket ID and 4-digit private PIN for your counseling appointment.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel reveal">
+            <h3>Request a Counseling Slot</h3>
+            <p class="panel-sub">Free in-person fee &amp; seat availability review at our Bengaluru desks.</p>
+
+            <form id="visitForm">
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label for="visitName">Student Full Name</label>
+                  <input id="visitName" type="text" required minlength="2" placeholder="Enter student's full name">
+                </div>
+                <div class="form-field">
+                  <label for="visitPct">12th / PUC Percentage (%)</label>
+                  <input id="visitPct" type="number" step="0.1" min="35" max="100" required placeholder="e.g. 84.5">
+                </div>
+                <div class="form-field">
+                  <label for="visitPhone">10-Digit Mobile Number</label>
+                  <input id="visitPhone" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="e.g. 9876543210">
+                </div>
+                <div class="form-field full">
+                  <label for="visitBranch">Preferred Bengaluru Office</label>
+                  <select id="visitBranch">
+                    <option value="Jayanagar Metro Station (Near Dosa Camp) — 560011">Jayanagar Metro Station (Near Dosa Camp) — 560011</option>
+                    <option value="Sanjay Nagar (80 Feet Road, RMV 2nd Stage) — 560094">Sanjay Nagar (80 Feet Road, RMV 2nd Stage) — 560094</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <label for="visitInterest">College / Branch of Interest</label>
+                  <input id="visitInterest" type="text" placeholder="e.g. BMSIT — Computer Science &amp; Engineering">
+                </div>
+                <div class="form-field full">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">Generate Private Visit Ticket</button>
+                </div>
+              </div>
+              <div id="visitMsg" class="alert" role="status"></div>
+            </form>
+          </div>
+
+          <div class="panel reveal">
+            <h3>Check Your Ticket Status</h3>
+            <p class="panel-sub">Active session tickets load automatically, or enter your Ticket ID and 4-digit PIN.</p>
+
+            <form id="lookupForm">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="lookupId">Ticket ID</label>
+                  <input id="lookupId" type="text" required placeholder="TKT-2026-1001">
+                </div>
+                <div class="form-field">
+                  <label for="lookupPin">4-Digit PIN</label>
+                  <input id="lookupPin" type="password" inputmode="numeric" maxlength="4" required placeholder="••••">
+                </div>
+                <div class="form-field full">
+                  <button type="submit" class="btn btn-outline" style="width:100%;">View Ticket Updates</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="ticketResults"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="offices" style="padding-top:0;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Bengaluru <span class="accent-word">Counseling</span> Offices</h2>
+            <p>Walk in during office hours or confirm your slot on WhatsApp first.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="office-card reveal">
+            <h3>Jayanagar Branch</h3>
+            <p>{{ settings.office_jayanagar | default("Near Dosa Camp, Jayanagara Metro Station, 4th Block, Jayanagar, Bengaluru — 560011") }}</p>
+            <p><strong>Hours:</strong> {{ settings.office_jayanagar_hours | default("Monday – Saturday, 9:30 AM to 7:00 PM") }}</p>
+          </div>
+
+          <div class="office-card reveal">
+            <h3>Sanjay Nagar Branch</h3>
+            <p>{{ settings.office_sanjaynagar | default("80 Feet Road, Sanjay Nagara, RMV 2nd Stage, Bengaluru — 560094") }}</p>
+            <p><strong>Hours:</strong> {{ settings.office_sanjaynagar_hours | default("Monday – Saturday, 9:30 AM to 7:00 PM") }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 {{ settings.consultancy_name | default("Vasista Career Solutions") }}. Fees are subject to official institution &amp; quota updates.</span>
+      <a href="/vault-manager">Staff &amp; Vault Portal</a>
+    </div>
+  </footer>
+
+  <!-- College Details Modal (opens when a tile is clicked) -->
+  <div id="collegeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCollegeName">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="tag" id="modalStreamTag">Engineering</span>
+            <span id="modalYearTag" style="font-size:0.78rem;color:var(--ink-muted);font-weight:600;"></span>
+            <span id="modalRatingTag" style="font-size:0.78rem;color:var(--accent);font-weight:700;"></span>
+          </div>
+          <h3 id="modalCollegeName" style="margin-top:6px;">College Name</h3>
+        </div>
+        <button type="button" id="modalCloseBtn" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <div class="modal-content">
+        <div class="modal-hero-row">
+          <div class="modal-photo">
+            <img id="modalCollegeImg" src="" alt="Campus">
+          </div>
+          <div>
+            <p id="modalLocation" style="margin:0 0 6px;font-weight:600;color:var(--ink);"></p>
+            <p id="modalAccreditation" style="margin:0 0 6px;font-size:0.86rem;color:var(--ink-muted);"></p>
+            <p id="modalPlacement" style="margin:0 0 8px;font-size:0.86rem;color:var(--green);font-weight:600;"></p>
+            <p id="modalDesc" style="margin:0;font-size:0.94rem;color:var(--ink-muted);"></p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="fee-table">
+            <thead>
+              <tr>
+                <th>Branch / Course</th>
+                <th>Quota &amp; Eligibility</th>
+                <th>Duration</th>
+                <th class="num">College Annual</th>
+                <th class="num">Vasista Annual</th>
+                <th class="num">College Package</th>
+                <th class="num">Vasista Package</th>
+                <th class="num">Savings</th>
+              </tr>
+            </thead>
+            <tbody id="modalFeeBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modalBookBtn" class="btn btn-primary">Book Office Visit for This College</button>
+        <button type="button" id="modalCloseBtn2" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="chatToggle" class="btn btn-primary chat-fab">Ask a Question</button>
+
+  <div id="chatDrawer" class="chat-drawer" role="dialog" aria-label="Admissions assistant">
+    <div class="chat-head">
+      <strong style="font-size:0.92rem;">Admissions Desk Helper</strong>
+      <button type="button" id="chatClose" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.4);padding:4px 10px;">Close</button>
+    </div>
+    <div id="chatBody" class="chat-body">
+      <div class="chat-msg bot">Ask about listed college fees, budget options (e.g., "under 10 lakh"), or Bengaluru office timings.</div>
+    </div>
+    <form id="chatForm" class="chat-foot">
+      <input id="chatInput" type="text" placeholder="Type your question..." autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </div>
+
+  <script id="collegesData" type="application/json">{{ colleges | tojson }}</script>
+  <script src="/static/js/portal.js"></script>
+</body>
+</html>

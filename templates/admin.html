@@ -30,12 +30,13 @@
     .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
     .badge-true { background: var(--green-soft); color: var(--green); }
     .badge-false { background: var(--red-soft); color: var(--red); }
+    .badge-stage { background: var(--surface-alt); color: var(--ink-muted); }
     .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .form-field { display: flex; flex-direction: column; gap: 6px; }
     .form-field label { font-size: 0.8rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 0; }
-    .form-field input, .form-field select { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: #ffffff; color: var(--ink); font-family: inherit; font-size: 0.88rem; }
+    .form-field input, .form-field select, .form-field textarea { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: #ffffff; color: var(--ink); font-family: inherit; font-size: 0.88rem; }
     .form-field.full { grid-column: 1 / -1; }
     .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.88rem; display: none; }
     .alert.show { display: block; }
@@ -50,6 +51,9 @@
     .logout-btn:hover { opacity: 0.9; }
     .hidden { display: none !important; }
     .required::after { content: " *"; color: var(--red); }
+    .text-center { text-align: center; }
+    .small { font-size: 0.8rem; color: var(--ink-muted); }
+    .csv-textarea { font-family: monospace; font-size: 0.82rem; }
     @media (max-width: 768px) {
       .admin-wrap { padding: 12px; }
       .admin-header { flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -85,6 +89,11 @@
       <button class="admin-tab" data-tab="staff">Staff</button>
       <button class="admin-tab" data-tab="roles">Roles</button>
       <button class="admin-tab" data-tab="logs">Audit Logs</button>
+      <button class="admin-tab" data-tab="crm">CRM Pipeline</button>
+      <button class="admin-tab" data-tab="analytics">Analytics</button>
+      <button class="admin-tab" data-tab="staging">Staging &amp; Snapshots</button>
+      <button class="admin-tab" data-tab="bulk">Bulk Import</button>
+      <button class="admin-tab" data-tab="vault">Vault Inspector</button>
     </div>
 
     <div class="token-box" id="adminTokenBox">
@@ -92,6 +101,7 @@
       <button class="btn btn-sm btn-outline" id="adminCopyToken" style="margin-left:8px;padding:4px 8px;font-size:0.75rem;">Copy</button>
     </div>
 
+    <!-- Dashboard -->
     <div class="tab-panel active" id="tab-dashboard">
       <div class="stat-row" id="adminStats"></div>
       <div class="admin-card">
@@ -117,6 +127,7 @@
       </div>
     </div>
 
+    <!-- Colleges -->
     <div class="tab-panel" id="tab-colleges">
       <div class="admin-card">
         <h3>Partner Colleges</h3>
@@ -124,6 +135,7 @@
       </div>
     </div>
 
+    <!-- Tickets -->
     <div class="tab-panel" id="tab-tickets">
       <div class="admin-card">
         <h3>Office Visit Tickets</h3>
@@ -131,6 +143,7 @@
       </div>
     </div>
 
+    <!-- Settings -->
     <div class="tab-panel" id="tab-settings">
       <div class="admin-card">
         <h3>Portal Settings</h3>
@@ -171,6 +184,7 @@
       </div>
     </div>
 
+    <!-- Staff -->
     <div class="tab-panel" id="tab-staff">
       <div class="admin-card">
         <h3>Staff Members</h3>
@@ -188,6 +202,7 @@
       </div>
     </div>
 
+    <!-- Roles -->
     <div class="tab-panel" id="tab-roles">
       <div class="admin-card">
         <h3>Role Permissions</h3>
@@ -197,6 +212,7 @@
       </div>
     </div>
 
+    <!-- Audit Logs -->
     <div class="tab-panel" id="tab-logs">
       <div class="admin-card">
         <h3>Audit Logs</h3>
@@ -205,6 +221,124 @@
           <button class="btn btn-danger btn-sm" id="clearLogsBtn">Clear Logs</button>
         </div>
         <div id="logsMsg" class="alert"></div>
+      </div>
+    </div>
+
+    <!-- ============ NEW: CRM Pipeline ============ -->
+    <div class="tab-panel" id="tab-crm">
+      <div class="admin-card">
+        <h3>Lead &amp; Student CRM Pipeline</h3>
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="form-field">
+            <label>Mobile</label>
+            <input id="crmMobile" placeholder="9876543210">
+          </div>
+          <div class="form-field">
+            <label>Name</label>
+            <input id="crmName">
+          </div>
+          <div class="form-field">
+            <label>Stage</label>
+            <select id="crmStage">
+              <option value="New Inquiry">New Inquiry</option>
+              <option value="Counseling Scheduled">Counseling Scheduled</option>
+              <option value="Visited Office">Visited Office</option>
+              <option value="Docs Verified">Docs Verified</option>
+              <option value="Seat Blocked">Seat Blocked</option>
+              <option value="Admitted">Admitted</option>
+              <option value="Dropped">Dropped</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Call Outcome</label>
+            <select id="crmCallOutcome">
+              <option value="">Pending First Call</option>
+              <option value="Interested">Interested</option>
+              <option value="Call Back">Call Back</option>
+              <option value="Budget Mismatch">Budget Mismatch</option>
+              <option value="Not Reachable">Not Reachable</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <button class="btn btn-primary" id="crmUpdateBtn">Update Lead</button>
+          </div>
+        </div>
+        <div id="crmMsg" class="alert"></div>
+        <div id="crmList"></div>
+      </div>
+    </div>
+
+    <!-- ============ NEW: Analytics ============ -->
+    <div class="tab-panel" id="tab-analytics">
+      <div class="admin-card">
+        <h3>Search &amp; Conversion Analytics</h3>
+        <div id="analyticsList"></div>
+      </div>
+    </div>
+
+    <!-- ============ NEW: Staging & Snapshots ============ -->
+    <div class="tab-panel" id="tab-staging">
+      <div class="admin-card">
+        <h3>Staging Queue &amp; Snapshots</h3>
+        <div id="stagingList"></div>
+      </div>
+    </div>
+
+    <!-- ============ NEW: Bulk Import ============ -->
+    <div class="tab-panel" id="tab-bulk">
+      <div class="admin-card">
+        <h3>Bulk CSV Import / Export</h3>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Paste CSV (5 columns: College, Course, Duration, Base Yearly Fee, Our Offer Yearly Fee)</label>
+            <textarea id="bulkCsv" class="csv-textarea" rows="6" placeholder="College,Course,Duration,Base Yearly Fee,Our Offer Yearly Fee&#10;BMSIT,CSE,4,750000,600000&#10;RVCE,ECE,4,500000,400000"></textarea>
+          </div>
+          <div class="form-field">
+            <label>Mode</label>
+            <select id="bulkMode">
+              <option value="true">Hold in Staging (Review before publish)</option>
+              <option value="false">Publish Live Immediately</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <button class="btn btn-primary" id="bulkImportBtn">Import CSV</button>
+            <button class="btn btn-secondary" id="bulkExportBtn" style="margin-left:8px;">Export CSV</button>
+          </div>
+        </div>
+        <div id="bulkMsg" class="alert"></div>
+      </div>
+    </div>
+
+    <!-- ============ NEW: Vault Inspector ============ -->
+    <div class="tab-panel" id="tab-vault">
+      <div class="admin-card">
+        <h3>Vault Inspector</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Table</label>
+            <select id="vaultTable">
+              <option value="clients_crm">clients_crm</option>
+              <option value="colleges_master">colleges_master</option>
+              <option value="courses_master">courses_master</option>
+              <option value="crm_internal_notes">crm_internal_notes</option>
+              <option value="routing_rules">routing_rules</option>
+              <option value="search_analytics">search_analytics</option>
+              <option value="staging_queue">staging_queue</option>
+              <option value="vault_snapshots">vault_snapshots</option>
+              <option value="scheduled_jobs">scheduled_jobs</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>Custom SQL (optional, SELECT only)</label>
+            <input id="vaultSql" placeholder="SELECT * FROM clients_crm LIMIT 10">
+          </div>
+          <div class="form-field full">
+            <button class="btn btn-primary" id="vaultInspectBtn">Inspect</button>
+            <button class="btn btn-secondary" id="vaultDownloadBtn" style="margin-left:8px;">Download Vault DB</button>
+          </div>
+        </div>
+        <div id="vaultMsg" class="alert"></div>
+        <div id="vaultList"></div>
       </div>
     </div>
   </div>
@@ -297,6 +431,11 @@
         if (name === "staff") await loadStaff();
         if (name === "roles") await loadRoles();
         if (name === "logs") await loadLogs();
+        if (name === "crm") await loadCRM();
+        if (name === "analytics") await loadAnalytics();
+        if (name === "staging") await loadStaging();
+        if (name === "bulk") {} // bulk tab is form-driven
+        if (name === "vault") {} // vault tab is form-driven
       }
 
       // --- Dashboard ---
@@ -570,13 +709,330 @@
         });
       }
 
+      // ============ NEW: CRM Pipeline ============
+      async function loadCRM() {
+        const data = await api("/api/admin/crm");
+        if (!data) return;
+        const crm = data.crm || {};
+        const leads = crm.leads || [];
+        const el = document.getElementById("crmList");
+        if (!el) return;
+
+        // Summary stats
+        const total = leads.length;
+        const admitted = leads.filter(l => l.stage === "Admitted").length;
+        const overdue = crm.overdue_count || 0;
+        const duplicates = crm.duplicate_count || 0;
+
+        el.innerHTML = `
+          <div class="stat-row" style="margin-bottom:24px;">
+            <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total Leads</div></div>
+            <div class="stat-card"><div class="stat-value">${admitted}</div><div class="stat-label">Admitted</div></div>
+            <div class="stat-card"><div class="stat-value">${overdue}</div><div class="stat-label">SLA Overdue</div></div>
+            <div class="stat-card"><div class="stat-value">${duplicates}</div><div class="stat-label">Duplicates</div></div>
+          </div>
+          <table class="admin-table"><thead><tr><th>Mobile</th><th>Name</th><th>Stage</th><th>Branch</th><th>Counselor</th><th>Call Outcome</th><th>Overdue</th><th>Ticket Codes</th></tr></thead><tbody>
+          ${leads.map(function (l) {
+            return '<tr>' +
+              '<td><strong>' + escapeHtml(l.mobile) + '</strong></td>' +
+              '<td>' + escapeHtml(l.name) + '</td>' +
+              '<td><span class="badge badge-stage">' + escapeHtml(l.stage) + '</span></td>' +
+              '<td>' + escapeHtml(l.branch) + '</td>' +
+              '<td>' + escapeHtml(l.counselor) + '</td>' +
+              '<td>' + escapeHtml(l.call_outcome || "—") + '</td>' +
+              '<td>' + (l.sla_overdue ? '<span class="badge badge-false">Yes</span>' : '<span class="badge badge-true">No</span>') + '</td>' +
+              '<td>' + (l.ticket_codes_list || []).join(", ") + '</td>' +
+              '</tr>';
+          }).join("") || '<tr><td colspan="8" class="text-center small">No leads found.</td></tr>'}
+          </tbody></table>
+        `;
+      }
+
+      const crmUpdateBtn = document.getElementById("crmUpdateBtn");
+      if (crmUpdateBtn) {
+        crmUpdateBtn.addEventListener("click", async function () {
+          const mobile = document.getElementById("crmMobile").value.trim();
+          const msg = document.getElementById("crmMsg");
+          if (!mobile) { show(msg, false, "Mobile number required."); return; }
+          const payload = {
+            mobile: mobile,
+            name: document.getElementById("crmName").value || undefined,
+            stage: document.getElementById("crmStage").value || undefined,
+            call_outcome: document.getElementById("crmCallOutcome").value || undefined,
+          };
+          // Remove undefined values
+          Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k]);
+          const res = await fetch("/api/admin/crm/update", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+          if (res.ok) {
+            show(msg, true, "Lead updated.");
+            document.getElementById("crmMobile").value = "";
+            document.getElementById("crmName").value = "";
+            document.getElementById("crmCallOutcome").value = "";
+            loadCRM().catch(function () {});
+          } else {
+            try { const d = await res.json(); show(msg, false, d.error || "Failed to update."); } catch (e) { show(msg, false, "Failed to update."); }
+          }
+        });
+      }
+
+      // ============ NEW: Analytics ============
+      async function loadAnalytics() {
+        const data = await api("/api/admin/analytics");
+        if (!data) return;
+        const analytics = data.analytics || {};
+        const el = document.getElementById("analyticsList");
+        if (!el) return;
+
+        const zeroSearches = analytics.zero_result_searches || [];
+        const collegeRanking = analytics.college_ranking || [];
+        const branchScore = analytics.branch_scorecard || {};
+        const counselorScore = analytics.counselor_scorecard || [];
+
+        let html = '';
+
+        // Zero result searches
+        html += '<div style="margin-bottom:24px;"><h4 style="margin:0 0 10px;">Zero-Result Searches</h4>';
+        if (zeroSearches.length) {
+          html += '<table class="admin-table"><thead><tr><th>Keyword</th><th>Searches</th><th>Last Searched</th></tr></thead><tbody>';
+          zeroSearches.forEach(function (z) {
+            html += '<tr><td>' + escapeHtml(z.sample_query) + '</td><td>' + (z.search_hits || 0) + '</td><td>' + escapeHtml(z.last_searched) + '</td></tr>';
+          });
+          html += '</tbody></table>';
+        } else {
+          html += '<p class="small">No zero-result searches recorded.</p>';
+        }
+        html += '</div>';
+
+        // College ranking
+        html += '<div style="margin-bottom:24px;"><h4 style="margin:0 0 10px;">College Ranking &amp; Conversion</h4>';
+        if (collegeRanking.length) {
+          html += '<table class="admin-table"><thead><tr><th>College</th><th>Views</th><th>Fee Clicks</th><th>Ticket Conversions</th><th>Conversion %</th></tr></thead><tbody>';
+          collegeRanking.forEach(function (c) {
+            html += '<tr>' +
+              '<td><strong>' + escapeHtml(c.display_name) + '</strong></td>' +
+              '<td>' + (c.views || 0) + '</td>' +
+              '<td>' + (c.fee_clicks || 0) + '</td>' +
+              '<td>' + (c.ticket_conversions || 0) + '</td>' +
+              '<td>' + (c.conversion_ratio || 0) + '%</td>' +
+              '</tr>';
+          });
+          html += '</tbody></table>';
+        } else {
+          html += '<p class="small">No college data recorded.</p>';
+        }
+        html += '</div>';
+
+        // Branch scorecard
+        html += '<div style="margin-bottom:24px;"><h4 style="margin:0 0 10px;">Branch Performance</h4>';
+        html += '<table class="admin-table"><thead><tr><th>Branch</th><th>Ticket Volume</th><th>Show-ups</th><th>Show-up %</th><th>Admitted</th><th>Closure %</th></tr></thead><tbody>';
+        for (const [branch, stats] of Object.entries(branchScore)) {
+          html += '<tr>' +
+            '<td>' + escapeHtml(branch) + '</td>' +
+            '<td>' + (stats.ticket_volume || 0) + '</td>' +
+            '<td>' + (stats.show_up_count || 0) + '</td>' +
+            '<td>' + (stats.show_up_rate || 0) + '%</td>' +
+            '<td>' + (stats.admitted_count || 0) + '</td>' +
+            '<td>' + (stats.closure_rate || 0) + '%</td>' +
+            '</tr>';
+        }
+        html += '</tbody></table></div>';
+
+        // Counselor scorecard
+        html += '<div><h4 style="margin:0 0 10px;">Counselor Scorecard</h4>';
+        if (counselorScore.length) {
+          html += '<table class="admin-table"><thead><tr><th>Counselor</th><th>Tickets</th><th>Show-up %</th><th>Admitted</th><th>Closure %</th></tr></thead><tbody>';
+          counselorScore.forEach(function (c) {
+            html += '<tr>' +
+              '<td>' + escapeHtml(c.counselor) + '</td>' +
+              '<td>' + (c.tickets || 0) + '</td>' +
+              '<td>' + (c.show_up_rate || 0) + '%</td>' +
+              '<td>' + (c.admitted || 0) + '</td>' +
+              '<td>' + (c.closure_rate || 0) + '%</td>' +
+              '</tr>';
+          });
+          html += '</tbody></table>';
+        } else {
+          html += '<p class="small">No counselor data recorded.</p>';
+        }
+        html += '</div>';
+
+        el.innerHTML = html;
+      }
+
+      // ============ NEW: Staging & Snapshots ============
+      async function loadStaging() {
+        const data = await api("/api/admin/staging");
+        if (!data) return;
+        const staging = data.staging || {};
+        const el = document.getElementById("stagingList");
+        if (!el) return;
+
+        const queue = staging.staging_queue || [];
+        const snaps = staging.snapshots || [];
+        const jobs = staging.scheduled_jobs || [];
+
+        let html = '';
+
+        // Staging queue
+        html += '<div style="margin-bottom:24px;"><h4 style="margin:0 0 10px;">Staging Queue (Pending Review)</h4>';
+        if (queue.length) {
+          html += '<table class="admin-table"><thead><tr><th>Batch</th><th>College</th><th>Source</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+          queue.forEach(function (q) {
+            const diffCount = (q.diffs || []).length;
+            html += '<tr>' +
+              '<td><strong>' + escapeHtml(q.batch_title) + '</strong></td>' +
+              '<td>' + escapeHtml(q.college_key) + '</td>' +
+              '<td>' + escapeHtml(q.source_type) + '</td>' +
+              '<td><span class="badge badge-stage">' + escapeHtml(q.status) + '</span></td>' +
+              '<td>' +
+              (q.status === 'Pending Review'
+                ? '<button class="btn btn-sm" onclick="window.decideStaging(' + q.id + ', true)">Approve</button> <button class="btn btn-sm btn-danger" onclick="window.decideStaging(' + q.id + ', false)">Discard</button>'
+                : escapeHtml(q.status)) +
+              '</td>' +
+              '</tr>';
+          });
+          html += '</tbody></table>';
+        } else {
+          html += '<p class="small">No staging items.</p>';
+        }
+        html += '</div>';
+
+        // Snapshots
+        html += '<div style="margin-bottom:24px;"><h4 style="margin:0 0 10px;">Snapshots</h4>';
+        if (snaps.length) {
+          html += '<table class="admin-table"><thead><tr><th>Label</th><th>Created By</th><th>Created At</th><th>Actions</th></tr></thead><tbody>';
+          snaps.forEach(function (s) {
+            html += '<tr>' +
+              '<td>' + escapeHtml(s.snapshot_label) + '</td>' +
+              '<td>' + escapeHtml(s.created_by) + '</td>' +
+              '<td>' + escapeHtml(s.created_at) + '</td>' +
+              '<td><button class="btn btn-sm btn-danger" onclick="window.restoreSnapshot(' + s.id + ')">Restore</button></td>' +
+              '</tr>';
+          });
+          html += '</tbody></table>';
+        } else {
+          html += '<p class="small">No snapshots.</p>';
+        }
+        html += '</div>';
+
+        // Scheduled jobs
+        html += '<div><h4 style="margin:0 0 10px;">Scheduled Jobs</h4>';
+        if (jobs.length) {
+          html += '<table class="admin-table"><thead><tr><th>Job Type</th><th>College</th><th>Execute At</th><th>Status</th></tr></thead><tbody>';
+          jobs.forEach(function (j) {
+            html += '<tr>' +
+              '<td>' + escapeHtml(j.job_type) + '</td>' +
+              '<td>' + escapeHtml(j.college_key) + '</td>' +
+              '<td>' + escapeHtml(j.execute_at) + '</td>' +
+              '<td><span class="badge badge-stage">' + escapeHtml(j.status) + '</span></td>' +
+              '</tr>';
+          });
+          html += '</tbody></table>';
+        } else {
+          html += '<p class="small">No scheduled jobs.</p>';
+        }
+        html += '</div>';
+
+        el.innerHTML = html;
+      }
+
+      window.decideStaging = async function (batchId, approve) {
+        const res = await fetch("/api/admin/staging/decide", {
+          method: "POST", headers: authHeaders(),
+          body: JSON.stringify({ batch_id: batchId, approve: approve })
+        });
+        if (res.ok) {
+          loadStaging().catch(function () {});
+        }
+      };
+
+      window.restoreSnapshot = async function (snapId) {
+        if (!confirm("Restore this snapshot? This will overwrite current catalog and portal content.")) return;
+        const res = await fetch("/api/admin/snapshots/restore", {
+          method: "POST", headers: authHeaders(),
+          body: JSON.stringify({ snapshot_id: snapId })
+        });
+        if (res.ok) {
+          loadStaging().catch(function () {});
+        }
+      };
+
+      // ============ NEW: Bulk Import ============
+      const bulkImportBtn = document.getElementById("bulkImportBtn");
+      if (bulkImportBtn) {
+        bulkImportBtn.addEventListener("click", async function () {
+          const csvText = document.getElementById("bulkCsv").value.trim();
+          const holdMode = document.getElementById("bulkMode").value === "true";
+          const msg = document.getElementById("bulkMsg");
+          if (!csvText) { show(msg, false, "Please paste CSV data."); return; }
+          const res = await fetch("/api/admin/bulk-csv/import", {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ csv_text: csvText, hold_in_staging: holdMode })
+          });
+          if (res.ok) {
+            show(msg, true, "CSV imported successfully.");
+            document.getElementById("bulkCsv").value = "";
+          } else {
+            try { const d = await res.json(); show(msg, false, d.error || "Import failed."); } catch (e) { show(msg, false, "Import failed."); }
+          }
+        });
+      }
+
+      const bulkExportBtn = document.getElementById("bulkExportBtn");
+      if (bulkExportBtn) {
+        bulkExportBtn.addEventListener("click", function () {
+          window.location.href = "/api/admin/bulk-csv/export";
+        });
+      }
+
+      // ============ NEW: Vault Inspector ============
+      const vaultInspectBtn = document.getElementById("vaultInspectBtn");
+      if (vaultInspectBtn) {
+        vaultInspectBtn.addEventListener("click", async function () {
+          const table = document.getElementById("vaultTable").value;
+          const sql = document.getElementById("vaultSql").value.trim();
+          const msg = document.getElementById("vaultMsg");
+          const el = document.getElementById("vaultList");
+          const res = await fetch("/api/admin/vault-inspector", {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ table: table, sql: sql || "" })
+          });
+          if (!res) { show(msg, false, "Request failed."); return; }
+          if (!res.ok) { show(msg, false, res.query_error || "Inspect failed."); return; }
+          show(msg, true, "Inspected " + table + ".");
+          const insp = res.inspector || {};
+          const rows = insp.rows || [];
+          const columns = insp.columns || [];
+
+          let html = '<p class="small">DB: ' + escapeHtml(insp.db_file_path) + ' (' + insp.db_size_kb + ' KB)</p>';
+          html += '<table class="admin-table"><thead><tr>';
+          columns.forEach(function (c) { html += '<th>' + escapeHtml(c) + '</th>'; });
+          html += '</tr></thead><tbody>';
+          rows.forEach(function (row) {
+            html += '<tr>';
+            columns.forEach(function (c) { html += '<td>' + escapeHtml(row[c]) + '</td>'; });
+            html += '</tr>';
+          });
+          html += '</tbody></table>';
+          if (!rows.length) html += '<p class="small">No rows found.</p>';
+          el.innerHTML = html;
+        });
+      }
+
+      const vaultDownloadBtn = document.getElementById("vaultDownloadBtn");
+      if (vaultDownloadBtn) {
+        vaultDownloadBtn.addEventListener("click", function () {
+          window.location.href = "/api/admin/vault-download";
+        });
+      }
+
       // --- Logout ---
       const adminLogoutBtn = document.getElementById("adminLogoutBtn");
       if (adminLogoutBtn) {
         adminLogoutBtn.addEventListener("click", function () {
           localStorage.removeItem(ADMIN_TOKEN_KEY);
           localStorage.removeItem(ADMIN_USER_KEY);
-            localStorage.removeItem(ADMIN_ROLE_KEY);
+          localStorage.removeItem(ADMIN_ROLE_KEY);
           window.location.href = "/vault-manager";
         });
       }

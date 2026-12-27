@@ -187,6 +187,8 @@ input:focus, select:focus {
 .btn-secondary:hover { background: var(--surface-alt); }
 .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
 .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+.btn-outline { background: transparent; color: var(--ink); border-color: var(--border-strong); }
+.btn-outline:hover { background: var(--surface-alt); border-color: var(--border); }
 .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
 .col-item {

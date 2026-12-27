@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Vasista Career Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/vault.css">
+  <style>
+    .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 16px; }
+    .admin-header > div:first-child { flex: 1; min-width: 200px; }
+    .admin-header h1 { margin: 0; font-size: 1.3rem; }
+    .admin-header p { margin: 4px 0 0; color: var(--ink-muted); font-size: 0.88rem; }
+    .admin-user { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .admin-tab { padding: 10px 16px; background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; font-size: 0.9rem; color: var(--ink-muted); white-space: nowrap; transition: all 0.2s; }
+    .admin-tab:hover { color: var(--ink); background: var(--surface-alt); }
+    .admin-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(30, 58, 95, 0.05); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+    .admin-card h3 { margin: 0 0 16px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .admin-table th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--ink-muted); font-weight: 600; }
+    .admin-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .admin-table tr:hover { background: var(--surface-alt); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .badge-true { background: var(--green-soft); color: var(--green); }
+    .badge-false { background: var(--red-soft); color: var(--red); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field label { font-size: 0.8rem; color: var(--ink-muted); font-weight: 600; margin-bottom: 0; }
+    .form-field input, .form-field select { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: #ffffff; color: var(--ink); font-family: inherit; font-size: 0.88rem; }
+    .form-field.full { grid-column: 1 / -1; }
+    .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.88rem; display: none; }
+    .alert.show { display: block; }
+    .alert.ok { background: var(--green-soft); color: var(--green); border: 1px solid #86efac; }
+    .alert.err { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .stat-card .stat-value { font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+    .stat-card .stat-label { font-size: 0.78rem; color: var(--ink-muted); margin-top: 4px; }
+    .token-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-family: monospace; font-size: 0.82rem; word-break: break-all; margin-bottom: 12px; }
+    .logout-btn { background: var(--ink); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .logout-btn:hover { opacity: 0.9; }
+    .hidden { display: none !important; }
+    .required::after { content: " *"; color: var(--red); }
+    @media (max-width: 768px) {
+      .admin-wrap { padding: 12px; }
+      .admin-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .admin-user { width: 100%; justify-content: space-between; }
+      .admin-tabs { overflow-x: auto; white-space: nowrap; padding-bottom: 8px; margin-bottom: 16px; }
+      .admin-tab { white-space: nowrap; padding: 8px 12px; font-size: 0.82rem; }
+      .stat-row { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .admin-table { font-size: 0.8rem; display: block; overflow-x: auto; }
+      .admin-table th, .admin-table td { padding: 6px 8px; white-space: nowrap; }
+      .token-box { font-size: 0.75rem; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div>
+        <h1>Admin Panel</h1>
+        <p>Vasista Career Solutions — Staff &amp; Portal Administration</p>
+      </div>
+      <div class="admin-user" id="adminUserInfo">
+        <span id="adminUserDisplay">Loading…</span>
+        <button class="logout-btn" id="adminLogoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="dashboard">Dashboard</button>
+      <button class="admin-tab" data-tab="colleges">Colleges</button>
+      <button class="admin-tab" data-tab="tickets">Tickets</button>
+      <button class="admin-tab" data-tab="settings">Settings</button>
+      <button class="admin-tab" data-tab="staff">Staff</button>
+      <button class="admin-tab" data-tab="roles">Roles</button>
+      <button class="admin-tab" data-tab="logs">Audit Logs</button>
+    </div>
+
+    <div class="token-box" id="adminTokenBox">
+      <strong>Admin Token:</strong> <span id="adminTokenDisplay">—</span>
+      <button class="btn btn-sm btn-outline" id="adminCopyToken" style="margin-left:8px;padding:4px 8px;font-size:0.75rem;">Copy</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="stat-row" id="adminStats"></div>
+      <div class="admin-card">
+        <h3>Quick Actions</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>New College Name</label>
+            <input id="qcCollegeName" placeholder="e.g. PES University">
+          </div>
+          <div class="form-field">
+            <label>Short Name</label>
+            <input id="qcShortName" placeholder="e.g. PESU">
+          </div>
+          <div class="form-field full">
+            <label>Location</label>
+            <input id="qcLocation" placeholder="Bengaluru">
+          </div>
+          <div class="form-field full">
+            <button class="btn btn-primary" id="qcAddCollege">Add College</button>
+          </div>
+        </div>
+        <div id="qcMsg" class="alert"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-colleges">
+      <div class="admin-card">
+        <h3>Partner Colleges</h3>
+        <div id="collegesList"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-tickets">
+      <div class="admin-card">
+        <h3>Office Visit Tickets</h3>
+        <div id="ticketsList"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-settings">
+      <div class="admin-card">
+        <h3>Portal Settings</h3>
+        <form id="settingsForm" class="form-grid">
+          <div class="form-field">
+            <label>Consultancy Name</label>
+            <input id="sConsultancyName" required>
+          </div>
+          <div class="form-field">
+            <label>Tagline</label>
+            <input id="sTagline">
+          </div>
+          <div class="form-field full">
+            <label>Hero Title</label>
+            <input id="sHeroTitle">
+          </div>
+          <div class="form-field full">
+            <label>Hero Subtitle</label>
+            <input id="sHeroSubtitle">
+          </div>
+          <div class="form-field">
+            <label>WhatsApp Number</label>
+            <input id="sWhatsappNumber" placeholder="+91 9876543210">
+          </div>
+          <div class="form-field full">
+            <label>Office Jayanagar</label>
+            <input id="sOfficeJayanagar">
+          </div>
+          <div class="form-field full">
+            <label>Office Sanjay Nagar</label>
+            <input id="sOfficeSanjaynagar">
+          </div>
+          <div class="form-field full">
+            <button class="btn btn-primary" type="submit">Save Settings</button>
+          </div>
+        </form>
+        <div id="settingsMsg" class="alert"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-staff">
+      <div class="admin-card">
+        <h3>Staff Members</h3>
+        <div id="staffList"></div>
+        <h4 style="margin-top:24px;">Add Staff</h4>
+        <form id="staffForm" class="form-grid">
+          <div class="form-field"><label>Username <span class="required">required</span></label><input id="sfUsername" required></div>
+          <div class="form-field"><label>Password <span class="required">required</span></label><input id="sfPassword" type="password" required></div>
+          <div class="form-field"><label>Full Name</label><input id="sfFullName"></div>
+          <div class="form-field"><label>Role</label><input id="sfRole" value="Admissions Counselor"></div>
+          <div class="form-field"><label>Branch</label><input id="sfBranch" value="All Branches"></div>
+          <div class="form-field full"><button class="btn btn-primary" type="submit">Add Staff</button></div>
+        </form>
+        <div id="staffMsg" class="alert"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-roles">
+      <div class="admin-card">
+        <h3>Role Permissions</h3>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:16px;">Edit permissions for each role. Super Admin always has all permissions.</p>
+        <div id="rolesList"></div>
+        <div id="rolesMsg" class="alert"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-logs">
+      <div class="admin-card">
+        <h3>Audit Logs</h3>
+        <div id="logsList"></div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-danger btn-sm" id="clearLogsBtn">Clear Logs</button>
+        </div>
+        <div id="logsMsg" class="alert"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ADMIN_TOKEN_KEY = "vasista_admin_token";
+      const ADMIN_USER_KEY = "vasista_admin_user";
+      const ADMIN_ROLE_KEY = "vasista_admin_role";
+
+      function getToken() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const t = urlParams.get("token");
+        if (t) {
+          localStorage.setItem(ADMIN_TOKEN_KEY, t);
+          localStorage.setItem(ADMIN_USER_KEY, urlParams.get("username") || "superadmin");
+          localStorage.setItem(ADMIN_ROLE_KEY, urlParams.get("role") || "Super Admin");
+          try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+        }
+        return localStorage.getItem(ADMIN_TOKEN_KEY) || "";
+      }
+
+      function getUser() { return localStorage.getItem(ADMIN_USER_KEY) || "superadmin"; }
+      function getRole() { return localStorage.getItem(ADMIN_ROLE_KEY) || "Super Admin"; }
+
+      const token = getToken();
+
+      const tokenEl = document.getElementById("adminTokenDisplay");
+      const userEl = document.getElementById("adminUserDisplay");
+      if (tokenEl) tokenEl.textContent = token;
+      if (userEl) userEl.textContent = getUser() + " (" + getRole() + ")";
+
+      if (!token) {
+        document.body.innerHTML = '<div style="padding:40px;text-align:center;"><h2>No admin session.</h2><p>Please log in via the Vault Manager at <a href="/vault-manager">/vault-manager</a> using admin credentials.</p></div>';
+        return;
+      }
+
+      function authHeaders() {
+        return { "Content-Type": "application/json", "X-Admin-Token": token };
+      }
+
+      function show(el, ok, html) {
+        if (!el) return;
+        el.className = "alert show " + (ok ? "ok" : "err");
+        el.innerHTML = html;
+      }
+
+      async function api(path, opts = {}) {
+        try {
+          const res = await fetch(path, { headers: authHeaders(), ...opts });
+          if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem(ADMIN_TOKEN_KEY);
+            localStorage.removeItem(ADMIN_USER_KEY);
+            localStorage.removeItem(ADMIN_ROLE_KEY);
+            window.location.href = "/vault-manager";
+            return null;
+          }
+          return await res.json();
+        } catch (err) {
+          console.error("API error:", path, err);
+          return null;
+        }
+      }
+
+      // --- Tabs ---
+      const tabs = document.querySelectorAll(".admin-tab");
+      const panels = document.querySelectorAll(".tab-panel");
+
+      function switchTab(name) {
+        tabs.forEach(t => t.classList.remove("active"));
+        panels.forEach(p => p.classList.remove("active"));
+        const tab = document.querySelector('[data-tab="' + name + '"]');
+        const panel = document.getElementById("tab-" + name);
+        if (tab) tab.classList.add("active");
+        if (panel) panel.classList.add("active");
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", function () {
+          switchTab(this.dataset.tab);
+          loadTab(this.dataset.tab).catch(function () {});
+        });
+      });
+
+      async function loadTab(name) {
+        if (name === "dashboard") await loadDashboard();
+        if (name === "colleges") await loadColleges();
+        if (name === "tickets") await loadTickets();
+        if (name === "settings") await loadSettings();
+        if (name === "staff") await loadStaff();
+        if (name === "roles") await loadRoles();
+        if (name === "logs") await loadLogs();
+      }
+
+      // --- Dashboard ---
+      async function loadDashboard() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const u = data.user || {};
+        const colleges = data.colleges || [];
+        const tickets = data.tickets || [];
+        const staff = data.staff || [];
+
+        const stats = document.getElementById("adminStats");
+        if (stats) {
+          stats.innerHTML = `
+            <div class="stat-card"><div class="stat-value">${colleges.length}</div><div class="stat-label">Colleges</div></div>
+            <div class="stat-card"><div class="stat-value">${tickets.length}</div><div class="stat-label">Tickets</div></div>
+            <div class="stat-card"><div class="stat-value">${staff.length}</div><div class="stat-label">Staff</div></div>
+            <div class="stat-card"><div class="stat-value">${u.role || "—"}</div><div class="stat-label">Your Role</div></div>
+          `;
+        }
+      }
+
+      // --- Colleges ---
+      async function loadColleges() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const el = document.getElementById("collegesList");
+        if (!el) return;
+        const colleges = data.colleges || [];
+        if (!colleges.length) { el.innerHTML = "<p>No colleges found.</p>"; return; }
+        let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Short</th><th>Stream</th><th>Visible</th><th>Courses</th><th>Actions</th></tr></thead><tbody>';
+        colleges.forEach(function (c) {
+          html += '<tr>' +
+            '<td><strong>' + escapeHtml(c.name) + '</strong></td>' +
+            '<td>' + escapeHtml(c.short_name || "—") + '</td>' +
+            '<td>' + escapeHtml(c.stream) + '</td>' +
+            '<td><span class="badge ' + (c.visible ? 'badge-true' : 'badge-false') + '">' + (c.visible ? 'Visible' : 'Hidden') + '</span></td>' +
+            '<td>' + (c.courses || []).length + '</td>' +
+            '<td>' +
+            '<button class="btn btn-sm btn-danger" onclick="window.toggleCollege(\'' + escapeJs(c.id) + '\', ' + !c.visible + ')">' + (c.visible ? 'Hide' : 'Show') + '</button>' +
+            '<button class="btn btn-sm btn-danger" style="margin-left:6px;" onclick="window.deleteCollege(\'' + escapeJs(c.id) + '\')">Delete</button>' +
+            '</td>' +
+            '</tr>';
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+      }
+
+      window.toggleCollege = async function (cid, visible) {
+        await fetch("/api/admin/colleges/" + cid + "/toggle", { method: "POST", headers: authHeaders() });
+        loadColleges().catch(function () {});
+        loadDashboard().catch(function () {});
+      };
+
+      window.deleteCollege = async function (cid) {
+        if (!confirm("Delete college " + cid + "?")) return;
+        await fetch("/api/admin/colleges/" + cid, { method: "DELETE", headers: authHeaders() });
+        loadColleges().catch(function () {});
+        loadDashboard().catch(function () {});
+      };
+
+      const qcAddCollege = document.getElementById("qcAddCollege");
+      if (qcAddCollege) {
+        qcAddCollege.addEventListener("click", async function () {
+          const name = document.getElementById("qcCollegeName").value.trim();
+          const short = document.getElementById("qcShortName").value.trim();
+          const loc = document.getElementById("qcLocation").value.trim();
+          const msg = document.getElementById("qcMsg");
+          if (!name) { show(msg, false, "College name required."); return; }
+          await fetch("/api/admin/colleges", {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ id: "", name: name, short_name: short, location: loc, visible: true, courses: [] })
+          });
+          show(msg, true, "College added.");
+          document.getElementById("qcCollegeName").value = "";
+          document.getElementById("qcShortName").value = "";
+          document.getElementById("qcLocation").value = "";
+          loadColleges().catch(function () {});
+          loadDashboard().catch(function () {});
+        });
+      }
+
+      // --- Tickets ---
+      async function loadTickets() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const el = document.getElementById("ticketsList");
+        if (!el) return;
+        const tickets = data.tickets || [];
+        if (!tickets.length) { el.innerHTML = "<p>No tickets found.</p>"; return; }
+        let html = '<table class="admin-table"><thead><tr><th>ID</th><th>Name</th><th>Percentage</th><th>Phone</th><th>Status</th><th>Branch</th><th>Actions</th></tr></thead><tbody>';
+        tickets.forEach(function (t) {
+          html += '<tr>' +
+            '<td><strong>' + escapeHtml(t.id) + '</strong></td>' +
+            '<td>' + escapeHtml(t.name) + '</td>' +
+            '<td>' + escapeHtml(t.percentage) + '</td>' +
+            '<td>' + escapeHtml(t.phone) + '</td>' +
+            '<td><span class="badge ' + (t.status === 'Open' ? 'badge-false' : 'badge-true') + '">' + escapeHtml(t.status) + '</span></td>' +
+            '<td>' + escapeHtml(t.branch || "—") + '</td>' +
+            '<td>' +
+            '<button class="btn btn-sm" onclick="window.replyTicket(\'' + escapeJs(t.id) + '\')">Reply</button>' +
+            '<button class="btn btn-sm btn-danger" style="margin-left:6px;" onclick="window.deleteTicket(\'' + escapeJs(t.id) + '\')">Delete</button>' +
+            '</td>' +
+            '</tr>';
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+      }
+
+      window.replyTicket = async function (tid) {
+        const status = prompt("New status (Open, In Progress, Resolved, Closed):");
+        if (!status) return;
+        const reply = prompt("Admin reply / counselor note:");
+        await fetch("/api/admin/tickets/" + tid + "/update", {
+          method: "POST", headers: authHeaders(),
+          body: JSON.stringify({ status: status, admin_reply: reply || "" })
+        });
+        loadTickets().catch(function () {});
+      };
+
+      window.deleteTicket = async function (tid) {
+        if (!confirm("Delete ticket " + tid + "?")) return;
+        await fetch("/api/admin/tickets/" + tid, { method: "DELETE", headers: authHeaders() });
+        loadTickets().catch(function () {});
+      };
+
+      // --- Settings ---
+      async function loadSettings() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const s = data.settings || {};
+        function setVal(id, val) { const el = document.getElementById(id); if (el) el.value = val || ""; }
+        setVal("sConsultancyName", s.consultancy_name);
+        setVal("sTagline", s.tagline);
+        setVal("sHeroTitle", s.hero_title);
+        setVal("sHeroSubtitle", s.hero_subtitle);
+        setVal("sWhatsappNumber", s.whatsapp_number);
+        setVal("sOfficeJayanagar", s.office_jayanagar);
+        setVal("sOfficeSanjaynagar", s.office_sanjaynagar);
+      }
+
+      const settingsForm = document.getElementById("settingsForm");
+      if (settingsForm) {
+        settingsForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const msg = document.getElementById("settingsMsg");
+          const payload = {
+            consultancy_name: document.getElementById("sConsultancyName").value,
+            tagline: document.getElementById("sTagline").value,
+            hero_title: document.getElementById("sHeroTitle").value,
+            hero_subtitle: document.getElementById("sHeroSubtitle").value,
+            whatsapp_number: document.getElementById("sWhatsappNumber").value,
+            office_jayanagar: document.getElementById("sOfficeJayanagar").value,
+            office_sanjaynagar: document.getElementById("sOfficeSanjaynagar").value,
+          };
+          await fetch("/api/admin/settings", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+          show(msg, true, "Settings saved.");
+        });
+      }
+
+      // --- Staff ---
+      async function loadStaff() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const el = document.getElementById("staffList");
+        if (!el) return;
+        const staff = data.staff || [];
+        if (!staff.length) { el.innerHTML = "<p>No staff found.</p>"; return; }
+        let html = '<table class="admin-table"><thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Branch</th><th>Active</th><th>Actions</th></tr></thead><tbody>';
+        staff.forEach(function (s) {
+          if (s.username === "superadmin") return;
+          html += '<tr>' +
+            '<td><strong>' + escapeHtml(s.username) + '</strong></td>' +
+            '<td>' + escapeHtml(s.full_name) + '</td>' +
+            '<td>' + escapeHtml(s.role) + '</td>' +
+            '<td>' + escapeHtml(s.branch) + '</td>' +
+            '<td><span class="badge ' + (s.active ? 'badge-true' : 'badge-false') + '">' + (s.active ? 'Yes' : 'No') + '</span></td>' +
+            '<td><button class="btn btn-sm btn-danger" onclick="window.deleteStaff(\'' + escapeJs(s.username) + '\')">Delete</button></td>' +
+            '</tr>';
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+      }
+
+      const staffForm = document.getElementById("staffForm");
+      if (staffForm) {
+        staffForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const msg = document.getElementById("staffMsg");
+          const payload = {
+            username: document.getElementById("sfUsername").value,
+            password: document.getElementById("sfPassword").value,
+            full_name: document.getElementById("sfFullName").value,
+            role: document.getElementById("sfRole").value,
+            branch: document.getElementById("sfBranch").value,
+          };
+          const res = await fetch("/api/admin/staff", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+          if (res.ok) {
+            show(msg, true, "Staff added.");
+            staffForm.reset();
+            loadStaff().catch(function () {});
+          } else {
+            try { const d = await res.json(); show(msg, false, d.error || "Failed to add staff."); } catch (e) { show(msg, false, "Failed to add staff."); }
+          }
+        });
+      }
+
+      window.deleteStaff = async function (uname) {
+        if (!confirm("Delete staff " + uname + "?")) return;
+        await fetch("/api/admin/staff/" + uname, { method: "DELETE", headers: authHeaders() });
+        loadStaff().catch(function () {});
+      };
+
+      // --- Roles ---
+      async function loadRoles() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const el = document.getElementById("rolesList");
+        if (!el) return;
+        const roles = data.roles || {};
+        const perms = [
+          "view_tickets", "reply_tickets", "edit_colleges", "delete_colleges",
+          "edit_prices", "use_ocr", "edit_settings", "view_logs", "manage_roles"
+        ];
+        let html = "";
+        for (const name in roles) {
+          if (!Object.prototype.hasOwnProperty.call(roles, name)) continue;
+          const p = roles[name];
+          html += '<div style="margin-bottom:16px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--card);">' +
+            '<div style="font-weight:700;margin-bottom:10px;">' + escapeHtml(name) + '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;">';
+          perms.forEach(function (k) {
+            html += '<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;"><input type="checkbox" ' + (p[k] ? 'checked' : '') + ' onchange="window.updateRolePerm(\'' + escapeJs(name) + '\', \'' + escapeJs(k) + '\', this.checked)"> ' + escapeHtml(k) + '</label>';
+          });
+          html += '</div></div>';
+        }
+        el.innerHTML = html || "<p>No roles found.</p>";
+      }
+
+      window.updateRolePerm = async function (role, perm, checked) {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const roles = data.roles || {};
+        if (!roles[role]) roles[role] = {};
+        roles[role][perm] = checked;
+        await fetch("/api/admin/roles", { method: "POST", headers: authHeaders(), body: JSON.stringify({ roles: roles }) });
+      };
+
+      // --- Logs ---
+      async function loadLogs() {
+        const data = await api("/api/admin/dashboard");
+        if (!data) return;
+        const el = document.getElementById("logsList");
+        if (!el) return;
+        const logs = data.logs || [];
+        if (!logs.length) { el.innerHTML = "<p>No logs found.</p>"; return; }
+        let html = '<table class="admin-table"><thead><tr><th>Time</th><th>Actor</th><th>Role</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
+        logs.forEach(function (l) {
+          html += '<tr><td>' + escapeHtml(l.time) + '</td><td>' + escapeHtml(l.actor) + '</td><td>' + escapeHtml(l.role) + '</td><td>' + escapeHtml(l.action) + '</td><td>' + escapeHtml(l.detail) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        el.innerHTML = html;
+      }
+
+      const clearLogsBtn = document.getElementById("clearLogsBtn");
+      if (clearLogsBtn) {
+        clearLogsBtn.addEventListener("click", async function () {
+          if (!confirm("Clear all audit logs?")) return;
+          await fetch("/api/admin/logs/clear", { method: "POST", headers: authHeaders() });
+          loadLogs().catch(function () {});
+        });
+      }
+
+      // --- Logout ---
+      const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+      if (adminLogoutBtn) {
+        adminLogoutBtn.addEventListener("click", function () {
+          localStorage.removeItem(ADMIN_TOKEN_KEY);
+          localStorage.removeItem(ADMIN_USER_KEY);
+            localStorage.removeItem(ADMIN_ROLE_KEY);
+          window.location.href = "/vault-manager";
+        });
+      }
+
+      // --- Copy token ---
+      const copyTokenBtn = document.getElementById("adminCopyToken");
+      if (copyTokenBtn) {
+        copyTokenBtn.addEventListener("click", function () {
+          navigator.clipboard.writeText(token);
+          const orig = copyTokenBtn.textContent;
+          copyTokenBtn.textContent = "Copied!";
+          setTimeout(function () { copyTokenBtn.textContent = orig; }, 1500);
+        });
+      }
+
+      // --- Helpers ---
+      function escapeHtml(text) {
+        if (text == null) return "";
+        return String(text).replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      function escapeJs(text) {
+        if (text == null) return "";
+        return String(text).replace(/['\\]/g, "\\$&");
+      }
+
+      // --- Init ---
+      switchTab("dashboard");
+      loadDashboard().catch(function () {});
+    })();
+  </script>
+</body>
+</html>

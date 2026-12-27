@@ -59,6 +59,13 @@
         showLocked(d.error || "Invalid credentials.");
         return;
       }
+      if (d.admin) {
+        localStorage.setItem("vasista_admin_token", d.token);
+        localStorage.setItem("vasista_admin_user", d.username || "superadmin");
+        localStorage.setItem("vasista_admin_role", d.role || "Super Admin");
+        window.location.href = "/admin?token=" + encodeURIComponent(d.token) + "&username=" + encodeURIComponent(d.username || "superadmin") + "&role=" + encodeURIComponent(d.role || "Super Admin");
+        return;
+      }
       showUnlocked(d.username);
       await loadVaultData();
     } catch (e) {

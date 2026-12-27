@@ -502,6 +502,13 @@
   "tickets": [],
   "logs": [
     {
+      "time": "2026-12-27 10:21:48",
+      "actor": "superadmin",
+      "role": "Super Admin",
+      "action": "LOGIN",
+      "detail": "Authenticated as Super Admin"
+    },
+    {
       "time": "2026-12-02 18:31:27",
       "actor": "student",
       "role": "Student",

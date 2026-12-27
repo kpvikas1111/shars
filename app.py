@@ -1,7 +1,7 @@
 import os
 import threading
 import webbrowser
-from flask import Flask
+from flask import Flask, render_template
 from routes.admin import admin_bp
 from routes.public import public_bp
 from routes.vault import vault_bp
@@ -10,6 +10,11 @@ app = Flask(__name__)
 app.register_blueprint(public_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(vault_bp)
+
+
+@app.route("/admin")
+def admin_page():
+    return render_template("admin.html")
 
 
 @app.after_request

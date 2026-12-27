@@ -5,9 +5,13 @@ import re
 from flask import Blueprint, Response, jsonify, render_template, request
 import openpyxl
 from openpyxl.styles import Font, PatternFill
-from services.auth import VAULT_PASS, VAULT_USER, is_vault_authenticated, make_vault_token
+import re
+from services.auth import VAULT_PASS, VAULT_USER, is_vault_authenticated, make_vault_token, make_token
 from services.storage import (
+    ALL_PERMISSION_KEYS,
+    DEFAULT_MASTER_PASS,
     list_snapshots,
+    load_state,
     load_vault_colleges,
     normalize_college,
     normalize_course,
@@ -45,12 +49,50 @@ def api_vault_login():
         body = {}
     usr = str(body.get("username") or request.headers.get("X-Vault-User") or "").strip().lower()
     pwd = str(body.get("password") or body.get("passcode") or request.headers.get("X-Vault-Passcode") or "").strip()
-    if usr != VAULT_USER or pwd != VAULT_PASS:
-        return jsonify({"ok": False, "error": "Invalid vault credentials."}), 401
-    tok = make_vault_token(VAULT_USER)
-    resp = jsonify({"ok": True, "authenticated": True, "username": VAULT_USER, "token": tok, "message": "Vault unlocked."})
-    resp.set_cookie("vasista_vault_token", tok, httponly=True, samesite="Lax", path="/")
-    return resp
+
+    # 1) Vault credentials
+    if usr == VAULT_USER and pwd == VAULT_PASS:
+        tok = make_vault_token(VAULT_USER)
+        resp = jsonify({"ok": True, "authenticated": True, "username": VAULT_USER, "token": tok, "message": "Vault unlocked."})
+        resp.set_cookie("vasista_vault_token", tok, httponly=True, samesite="Lax", path="/")
+        return resp
+
+    # 2) Admin credentials (Super Admin master password or staff accounts)
+    state = load_state()
+    master_pwd = state.get("settings", {}).get("master_password") or DEFAULT_MASTER_PASS
+    norm_user = re.sub(r"[\s_\-]+", "", usr.lower())
+
+    if pwd == master_pwd and norm_user in {"", "superadmin", "admin", "vasista", "vasistacareersolutions", "director"}:
+        perms = state.get("roles", {}).get("Super Admin", {k: True for k in ALL_PERMISSION_KEYS})
+        token = make_token("superadmin", "Super Admin", state)
+        return jsonify({
+            "ok": True,
+            "admin": True,
+            "token": token,
+            "username": "superadmin",
+            "role": "Super Admin",
+            "message": "Admin unlocked. Redirecting to admin panel...",
+        })
+
+    for member in state.get("staff", []):
+        if not member.get("active", True):
+            continue
+        m_user = re.sub(r"[\s_\-]+", "", str(member.get("username", "")).lower())
+        m_name = re.sub(r"[\s_\-]+", "", str(member.get("full_name", "")).lower())
+        if (norm_user == m_user or (norm_user and norm_user == m_name)) and member.get("password") == pwd:
+            role = member.get("role", "Admissions Counselor")
+            perms = state.get("roles", {}).get(role, {})
+            token = make_token(member["username"], role, state)
+            return jsonify({
+                "ok": True,
+                "admin": True,
+                "token": token,
+                "username": member["username"],
+                "role": role,
+                "message": "Admin unlocked. Redirecting to admin panel...",
+            })
+
+    return jsonify({"ok": False, "error": "Invalid credentials."}), 401
 
 
 @vault_bp.route("/api/vault/logout", methods=["POST"])

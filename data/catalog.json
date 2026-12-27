@@ -1,0 +1,17 @@
+{
+  "colleges": [
+    {
+      "name": "Test College",
+      "stream": "Engineering",
+      "courses": [
+        {
+          "name": "CSE",
+          "base_yearly_fee": 200000,
+          "our_total_package": 800000,
+          "base_total_package": 800000
+        }
+      ]
+    }
+  ],
+  "last_synced_at": "2026-12-27 11:05:59"
+}

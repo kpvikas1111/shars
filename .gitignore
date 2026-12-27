@@ -4,6 +4,7 @@ venv/
 .venv/
 .vercel
 .env*
+data/.ticket_hmac_secret
 *.bak*
 *.db
 data/snapshots/
